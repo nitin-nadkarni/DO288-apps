@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saffron &amp; Sage — Menu</title>
+<meta name="description" content="Interactive menu for Saffron & Sage kitchen and bar.">
+<style>
+  :root {
+    --bg: #faf6f0;
+    --surface: #ffffff;
+    --surface-2: #f3ece2;
+    --text: #2a211b;
+    --muted: #7a6c60;
+    --line: #e6dccf;
+    --accent: #c2410c;
+    --accent-2: #9a3412;
+    --accent-soft: #fde7d9;
+    --sage: #4d7c5a;
+    --sage-soft: #e3efe5;
+    --shadow: 0 1px 2px rgba(42,33,27,.06), 0 8px 24px rgba(42,33,27,.08);
+    --radius: 16px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17130f; --surface: #211b16; --surface-2: #2a231c; --text: #f3ebe1;
+      --muted: #b3a493; --line: #3a3027; --accent: #f97316; --accent-2: #fb923c;
+      --accent-soft: #3b2416; --sage: #86c49a; --sage-soft: #1f2e23;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17130f; --surface: #211b16; --surface-2: #2a231c; --text: #f3ebe1;
+    --muted: #b3a493; --line: #3a3027; --accent: #f97316; --accent-2: #fb923c;
+    --accent-soft: #3b2416; --sage: #86c49a; --sage-soft: #1f2e23;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 140px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; background:
+      radial-gradient(1200px 400px at 10% -10%, rgba(194,65,12,.35), transparent 60%),
+      radial-gradient(900px 400px at 100% 0%, rgba(77,124,90,.35), transparent 60%),
+      linear-gradient(160deg, #2a1a10, #1a120c);
+    color: #fbf3e8; padding: 56px 0 72px; }
+  .hero .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 20px; letter-spacing: .02em; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #f59e0b, #c2410c); font-size: 18px; }
+  .hero h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(36px, 6vw, 64px); line-height: 1.05; margin: 0 0 12px; max-width: 14ch; }
+  .hero p { color: #e4d6c6; max-width: 52ch; margin: 0 0 24px; font-size: 17px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); font-size: 14px; backdrop-filter: blur(4px); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.25); }
+  .dot.closed { background: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,.25); }
+  .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: inherit; display: grid; place-items: center; font-size: 18px; }
+
+  /* Toolbar */
+  .toolbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .toolbar .row { display: flex; gap: 10px; align-items: center; padding: 12px 0 8px; }
+  .search { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; height: 44px; }
+  .search input { border: 0; outline: 0; background: transparent; width: 100%; height: 100%; }
+  .select { flex: none; max-width: 44%; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 12px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip.filter[aria-pressed="true"] { background: var(--sage); border-color: var(--sage); color: #fff; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; border: 0; background: none; padding: 10px 12px 12px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Featured */
+  .featured { margin: 28px 0 8px; }
+  .featured-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 1fr); gap: 16px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .feat { scroll-snap-align: start; position: relative; border-radius: var(--radius); overflow: hidden; min-height: 200px; padding-top: 96px !important; color: #fff; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: var(--shadow); border: 0; text-align: left; }
+  .feat .emoji { position: absolute; right: 14px; top: 10px; font-size: 72px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.3)); transition: transform .3s; }
+  .feat:hover .emoji { transform: rotate(-8deg) scale(1.06); }
+  .feat .kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; opacity: .85; }
+  .feat h3 { font-family: var(--serif); font-size: 24px; margin: 2px 0 4px; }
+  .feat .price { font-weight: 700; }
+
+  /* Sections */
+  section.cat { padding: 28px 0 8px; }
+  .cat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .cat-head h2 { font-family: var(--serif); font-size: 30px; margin: 0; }
+  .cat-head p { margin: 0; color: var(--muted); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+  .card { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; text-align: left; width: 100%; }
+  .card:hover { transform: translateY(-2px); }
+  .thumb { flex: none; width: 96px; height: 96px; border-radius: 12px; display: grid; place-items: center; font-size: 48px; position: relative; }
+  .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .card-title { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card-title h3 { margin: 0; font-size: 16.5px; }
+  .price { font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .desc { color: var(--muted); font-size: 14px; margin: 4px 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; align-items: center; }
+  .tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--sage-soft); color: var(--sage); }
+  .tag.hot { background: var(--accent-soft); color: var(--accent); }
+  .tag.star { background: #fef3c7; color: #92400e; }
+  :root[data-theme="dark"] .tag.star { background: #3a2e10; color: #fcd34d; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag.star { background: #3a2e10; color: #fcd34d; } }
+  .rating { font-size: 12.5px; color: var(--muted); margin-left: auto; }
+  .add { width: 32px; height: 32px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-size: 20px; line-height: 1; display: grid; place-items: center; flex: none; }
+  .add:hover { background: var(--accent-2); }
+  .badge-qty { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .sold-out { opacity: .55; }
+  .sold-out .thumb::after { content: "Sold out"; position: absolute; inset: auto 6px 6px; text-align: center; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.7); color: #fff; border-radius: 6px; padding: 2px 0; }
+
+  .empty { text-align: center; padding: 60px 16px; color: var(--muted); }
+  .empty .big { font-size: 48px; }
+
+  /* Footer */
+  footer { margin-top: 48px; padding: 32px 0 120px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  footer h4 { color: var(--text); margin: 0 0 6px; font-size: 14px; }
+
+  /* Cart FAB */
+  .fab { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 120px); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; border-radius: 999px; border: 0; background: var(--text); color: var(--bg); box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.2,.9,.3,1.2); font-weight: 600; width: min(440px, calc(100% - 32px)); justify-content: space-between; }
+  .fab.show { transform: translate(-50%, 0); }
+  .fab .count { background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
+  .fab.bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: translate(-50%, 0) scale(1.05); } }
+
+  /* Overlays */
+  .scrim { position: fixed; inset: 0; background: rgba(15,10,6,.5); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .modal { position: fixed; z-index: 50; left: 50%; top: 50%; width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 48px); overflow: auto; background: var(--surface); border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.35); transform: translate(-50%, -46%); opacity: 0; pointer-events: none; transition: transform .25s, opacity .2s; }
+  .modal.open { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+  .modal-hero { height: 200px; display: grid; place-items: center; font-size: 110px; position: relative; }
+  .modal-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; font-size: 18px; }
+  .modal-body { padding: 20px; }
+  .modal-body h2 { font-family: var(--serif); margin: 0 0 4px; font-size: 28px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: var(--muted); margin: 10px 0 16px; }
+  .opt-group { border-top: 1px solid var(--line); padding: 14px 0; }
+  .opt-group h4 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; }
+  .opt-group h4 span { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+  .opt { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 15px; cursor: pointer; }
+  .opt input { accent-color: var(--accent); width: 18px; height: 18px; }
+  .opt .delta { margin-left: auto; color: var(--muted); font-size: 14px; }
+  textarea { width: 100%; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; resize: vertical; min-height: 64px; }
+  .modal-foot { position: sticky; bottom: 0; background: var(--surface); padding: 14px 20px; border-top: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .stepper button { width: 40px; height: 44px; border: 0; background: var(--surface-2); font-size: 18px; }
+  .stepper span { width: 40px; text-align: center; font-weight: 700; }
+  .primary { flex: 1; height: 46px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; }
+  .primary:hover { background: var(--accent-2); }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(420px, 100%); background: var(--surface); box-shadow: -20px 0 60px rgba(0,0,0,.25); transform: translateX(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; }
+  .drawer.open { transform: none; }
+  .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .drawer header h2 { margin: 0; font-family: var(--serif); }
+  .drawer .close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); }
+  .lines { flex: 1; overflow: auto; padding: 8px 20px; }
+  .line { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .line .mini { width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; font-size: 26px; flex: none; }
+  .line .info { flex: 1; min-width: 0; }
+  .line .info b { display: block; }
+  .line .info small { color: var(--muted); display: block; }
+  .line .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .line .stepper button { width: 28px; height: 28px; font-size: 14px; }
+  .line .stepper span { width: 26px; font-size: 14px; }
+  .totals { padding: 16px 20px; border-top: 1px solid var(--line); background: var(--surface-2); }
+  .totals .r { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14.5px; }
+  .totals .r.grand { font-size: 18px; font-weight: 800; padding-top: 8px; margin-top: 6px; border-top: 1px dashed var(--line); }
+  .tips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 10px; }
+  .tips button { height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; font-weight: 600; }
+  .tips button[aria-pressed="true"] { background: var(--sage); color: #fff; border-color: var(--sage); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin-bottom: 10px; }
+  .seg button { border: 0; background: none; height: 34px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+  .toast { position: fixed; left: 50%; top: 20px; transform: translate(-50%, -100px); z-index: 60; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; transition: transform .3s; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (max-width: 560px) {
+    .hero { padding: 28px 0 44px; }
+    .hero .top { margin-bottom: 24px; }
+    .grid { grid-template-columns: 1fr; }
+    .thumb { width: 80px; height: 80px; font-size: 40px; }
+    .cat-head { flex-direction: column; gap: 2px; }
+    .modal { top: auto; bottom: 0; left: 0; width: 100%; max-height: 92vh; border-radius: 20px 20px 0 0; transform: translateY(100%); }
+    .modal.open { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🌿</span> Saffron &amp; Sage</div>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
+    </div>
+    <h1>Seasonal plates, slow fires &amp; good company.</h1>
+    <p>A modern kitchen rooted in spice-route cooking. Everything is made in-house, from the flatbread to the chili oil.</p>
+    <div class="hero-meta">
+      <span class="pill"><span class="dot" id="openDot"></span><span id="openText">Open now</span></span>
+      <span class="pill">⏱ 25–35 min pickup</span>
+      <span class="pill">★ 4.8 · 1.2k reviews</span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="row">
+      <label class="search">
+        <span aria-hidden="true">🔍</span>
+        <input id="q" type="search" placeholder="Search dishes, ingredients…" autocomplete="off" aria-label="Search menu">
+      </label>
+      <select id="sort" class="select" aria-label="Sort">
+        <option value="default">Recommended</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="rating">Top rated</option>
+        <option value="cal">Lightest first</option>
+      </select>
+    </div>
+    <div class="chips" id="filters" role="group" aria-label="Dietary filters"></div>
+    <nav class="tabs" id="tabs" aria-label="Menu sections"></nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="featured" id="featuredWrap">
+    <div class="cat-head"><h2>Chef's picks</h2><p>What the kitchen is proudest of this week</p></div>
+    <div class="featured-track" id="featured"></div>
+  </div>
+  <div id="menu"></div>
+  <div class="empty" id="empty" hidden>
+    <div class="big">🍽️</div>
+    <p>No dishes match those filters.</p>
+    <button class="chip" id="clearFilters">Clear filters</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div><h4>Saffron &amp; Sage</h4>214 Orchard Lane<br>Open daily 11:30 – 22:30</div>
+    <div><h4>Allergies</h4>Tell your server about any allergy. Dishes are prepared in a kitchen that handles nuts, gluten, dairy and shellfish.</div>
+    <div><h4>Legend</h4>VG vegan · V vegetarian · GF gluten-free · 🌶️ spicy</div>
+  </div>
+</footer>
+
+<button class="fab" id="fab" aria-label="View order">
+  <span>View order <span class="count" id="fabCount">0</span></span>
+  <span id="fabTotal">$0.00</span>
+</button>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your order">
+  <header><h2>Your order</h2><button class="close" id="drawerClose" aria-label="Close">✕</button></header>
+  <div class="lines" id="lines"></div>
+  <div class="totals" id="totals"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const TAX = 0.0875;
+
+  const CATS = [
+    { id: "small",   name: "Small Plates", blurb: "To share, or not." },
+    { id: "breads",  name: "Breads",       blurb: "Fired to order in the tandoor" },
+    { id: "mains",   name: "Mains",        blurb: "Hearty plates from the grill and the pot" },
+    { id: "bowls",   name: "Bowls & Salads", blurb: "Bright, fresh, filling" },
+    { id: "sweets",  name: "Sweets",       blurb: "Save room. Really." },
+    { id: "drinks",  name: "Drinks",       blurb: "House sodas, lassis and more" }
+  ];
+
+  const G = { // thumbnail gradients
+    warm: "linear-gradient(135deg,#fed7aa,#fb923c)", red: "linear-gradient(135deg,#fecaca,#ef4444)",
+    green: "linear-gradient(135deg,#bbf7d0,#22c55e)", gold: "linear-gradient(135deg,#fef08a,#eab308)",
+    brown: "linear-gradient(135deg,#e7c9a9,#a16207)", pink: "linear-gradient(135deg,#fbcfe8,#ec4899)",
+    blue: "linear-gradient(135deg,#bae6fd,#0ea5e9)", purple: "linear-gradient(135deg,#ddd6fe,#8b5cf6)"
+  };
+
+  const SPICE = { label: "Spice level", type: "radio", required: true, choices: [["Mild",0],["Medium",0],["Hot",0],["Inferno 🔥",0]] };
+  const PROTEIN = { label: "Add protein", type: "check", choices: [["Grilled chicken",4.5],["Paneer",3.5],["Spiced shrimp",6],["Crispy tofu",3]] };
+
+  const ITEMS = [
+    { id:1, cat:"small", name:"Charred Corn Chaat", price:9, emoji:"🌽", bg:G.gold, desc:"Smoky corn, lime, chili salt, pomegranate, crisp sev and tamarind.", diet:["V","GF"], spicy:1, cal:310, rating:4.7, time:"8 min", tags:["popular"] },
+    { id:2, cat:"small", name:"Lamb Seekh Skewers", price:14, emoji:"🍢", bg:G.brown, desc:"Minced lamb with green chili and mint, off the charcoal grill, with yogurt dip.", diet:["GF"], spicy:2, cal:480, rating:4.9, time:"12 min", tags:["chef"], opts:[SPICE] },
+    { id:3, cat:"small", name:"Crispy Cauliflower", price:11, emoji:"🥦", bg:G.green, desc:"Tossed in a sticky chili-garlic glaze with spring onion and sesame.", diet:["VG"], spicy:2, cal:390, rating:4.6, time:"10 min" },
+    { id:4, cat:"small", name:"Samosa Duo", price:8, emoji:"🥟", bg:G.warm, desc:"Potato and pea samosas with mint and tamarind chutneys.", diet:["VG"], spicy:0, cal:420, rating:4.5, time:"8 min" },
+    { id:5, cat:"small", name:"Tandoori Prawns", price:16, emoji:"🍤", bg:G.red, desc:"Jumbo prawns, ajwain and lemon marinade, burnt-lime butter.", diet:["GF"], spicy:1, cal:290, rating:4.8, time:"12 min", soldOut:true },
+
+    { id:10, cat:"breads", name:"Garlic Butter Naan", price:5, emoji:"🫓", bg:G.gold, desc:"Blistered, buttery and loaded with roasted garlic and cilantro.", diet:["V"], spicy:0, cal:330, rating:4.9, time:"5 min", tags:["popular"] },
+    { id:11, cat:"breads", name:"Cheese & Chili Kulcha", price:7, emoji:"🧀", bg:G.warm, desc:"Stuffed with three cheeses and green chili, brushed with ghee.", diet:["V"], spicy:1, cal:470, rating:4.7, time:"7 min" },
+    { id:12, cat:"breads", name:"Whole-Wheat Roti", price:4, emoji:"🫓", bg:G.brown, desc:"Simple, soft and made for scooping.", diet:["VG"], spicy:0, cal:160, rating:4.4, time:"4 min" },
+
+    { id:20, cat:"mains", name:"Butter Chicken", price:22, emoji:"🍛", bg:G.warm, desc:"Tandoor-roasted chicken in silky tomato-fenugreek gravy. A house classic.", diet:["GF"], spicy:1, cal:720, rating:4.9, time:"18 min", tags:["popular","chef"], opts:[SPICE,{ label:"Rice", type:"radio", required:true, choices:[["Saffron basmati",0],["Jeera rice",0],["No rice",-2]] }] },
+    { id:21, cat:"mains", name:"Smoked Lamb Shank", price:32, emoji:"🍖", bg:G.brown, desc:"Twelve-hour braise with whole spices, served on the bone with pickled shallots.", diet:["GF"], spicy:2, cal:890, rating:4.9, time:"20 min", tags:["chef"] },
+    { id:22, cat:"mains", name:"Coconut Fish Curry", price:26, emoji:"🐟", bg:G.blue, desc:"Line-caught cod, Kerala-style coconut curry, curry leaf and tamarind.", diet:["GF"], spicy:2, cal:610, rating:4.7, time:"18 min", opts:[SPICE] },
+    { id:23, cat:"mains", name:"Paneer Tikka Masala", price:20, emoji:"🧆", bg:G.red, desc:"Charred paneer, peppers and onions in a smoky masala.", diet:["V","GF"], spicy:2, cal:640, rating:4.6, time:"16 min", opts:[SPICE] },
+    { id:24, cat:"mains", name:"Black Dal", price:17, emoji:"🫘", bg:G.purple, desc:"Black lentils simmered overnight, finished with cultured butter.", diet:["V","GF"], spicy:0, cal:520, rating:4.8, time:"10 min", tags:["popular"] },
+    { id:25, cat:"mains", name:"Chana Masala", price:16, emoji:"🥘", bg:G.gold, desc:"Chickpeas with tangy pomegranate masala, ginger and green chili.", diet:["VG","GF"], spicy:2, cal:480, rating:4.5, time:"10 min" },
+
+    { id:30, cat:"bowls", name:"Spice-Route Grain Bowl", price:17, emoji:"🥗", bg:G.green, desc:"Freekeh, roasted squash, herbs, pickled onion, tahini-yogurt and dukkah.", diet:["V"], spicy:0, cal:560, rating:4.6, time:"8 min", opts:[PROTEIN] },
+    { id:31, cat:"bowls", name:"Kachumber Salad", price:12, emoji:"🥒", bg:G.green, desc:"Cucumber, tomato, red onion and chaat masala with lime.", diet:["VG","GF"], spicy:0, cal:140, rating:4.4, time:"5 min", opts:[PROTEIN] },
+    { id:32, cat:"bowls", name:"Chili Noodle Bowl", price:18, emoji:"🍜", bg:G.red, desc:"Hand-pulled noodles, house chili oil, bok choy, peanuts and a soft egg.", diet:["V"], spicy:3, cal:680, rating:4.8, time:"12 min", tags:["new"], opts:[SPICE, PROTEIN] },
+
+    { id:40, cat:"sweets", name:"Cardamom Crème Brûlée", price:10, emoji:"🍮", bg:G.gold, desc:"Silky custard with green cardamom and a shattering burnt-sugar top.", diet:["V","GF"], spicy:0, cal:420, rating:4.9, time:"5 min", tags:["chef"] },
+    { id:41, cat:"sweets", name:"Gulab Jamun", price:8, emoji:"🍩", bg:G.brown, desc:"Warm milk dumplings in rose and saffron syrup with pistachio.", diet:["V"], spicy:0, cal:380, rating:4.7, time:"5 min" },
+    { id:42, cat:"sweets", name:"Mango Sorbet", price:7, emoji:"🥭", bg:G.warm, desc:"Alphonso mango, lime and a pinch of chili salt.", diet:["VG","GF"], spicy:0, cal:190, rating:4.6, time:"3 min" },
+
+    { id:50, cat:"drinks", name:"Mango Lassi", price:6, emoji:"🥤", bg:G.warm, desc:"Thick, cold and not too sweet.", diet:["V","GF"], spicy:0, cal:260, rating:4.8, time:"3 min", tags:["popular"], opts:[{ label:"Size", type:"radio", required:true, choices:[["Regular",0],["Large",2]] }] },
+    { id:51, cat:"drinks", name:"Masala Chai", price:5, emoji:"☕", bg:G.brown, desc:"Assam tea brewed with ginger, cardamom and fresh milk.", diet:["V","GF"], spicy:0, cal:140, rating:4.7, time:"4 min", opts:[{ label:"Milk", type:"radio", required:true, choices:[["Whole milk",0],["Oat milk",0.75],["Almond milk",0.75]] }] },
+    { id:52, cat:"drinks", name:"Hibiscus Ginger Soda", price:6, emoji:"🍹", bg:G.pink, desc:"House-made syrup, fresh ginger, sparkling water.", diet:["VG","GF"], spicy:0, cal:90, rating:4.5, time:"2 min", tags:["new"] },
+    { id:53, cat:"drinks", name:"Rose Cardamom Cooler", price:6, emoji:"🧃", bg:G.pink, desc:"Rose water, cardamom and lime over crushed ice.", diet:["VG","GF"], spicy:0, cal:110, rating:4.3, time:"2 min" }
+  ];
+
+  const FILTERS = [
+    { id:"VG", label:"🌱 Vegan", test:i => i.diet.includes("VG") },
+    { id:"V", label:"🥕 Vegetarian", test:i => i.diet.includes("V") || i.diet.includes("VG") },
+    { id:"GF", label:"🌾 Gluten-free", test:i => i.diet.includes("GF") },
+    { id:"spicy", label:"🌶️ Spicy", test:i => i.spicy >= 2 },
+    { id:"mild", label:"😌 Not spicy", test:i => i.spicy === 0 },
+    { id:"under15", label:"💸 Under $15", test:i => i.price < 15 },
+    { id:"avail", label:"✅ Available now", test:i => !i.soldOut }
+  ];
+
+  const $ = s => document.querySelector(s);
+  const money = n => "$" + n.toFixed(2);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  const state = {
+    q: "", sort: "default", filters: new Set(),
+    cart: store.get("ss-cart", []), // [{key,id,qty,opts:{label:[choices]},note,unit}]
+    tip: store.get("ss-tip", 0.18), mode: store.get("ss-mode", "pickup")
+  };
+
+  /* Theme */
+  const themeBtn = $("#themeBtn");
+  const savedTheme = store.get("ss-theme", null);
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  themeBtn.onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    store.set("ss-theme", next);
+    syncThemeIcon();
+  };
+  function syncThemeIcon() {
+    const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+    themeBtn.textContent = dark ? "☀️" : "🌙";
+  }
+  syncThemeIcon();
+
+  /* Open/closed badge */
+  (() => {
+    const h = new Date().getHours() + new Date().getMinutes() / 60;
+    const open = h >= 11.5 && h < 22.5;
+    $("#openDot").classList.toggle("closed", !open);
+    $("#openText").textContent = open ? "Open now · until 10:30 pm" : "Closed · opens 11:30 am";
+  })();
+
+  /* Filters + tabs */
+  $("#filters").innerHTML = FILTERS.map(f => `<button class="chip filter" data-f="${f.id}" aria-pressed="false">${f.label}</button>`).join("");
+  $("#filters").addEventListener("click", e => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    const id = b.dataset.f;
+    state.filters.has(id) ? state.filters.delete(id) : state.filters.add(id);
+    b.setAttribute("aria-pressed", state.filters.has(id));
+    render();
+  });
+  $("#tabs").innerHTML = CATS.map(c => `<button class="tab" data-cat="${c.id}">${c.name}</button>`).join("");
+  $("#tabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    const el = document.getElementById("cat-" + b.dataset.cat);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  });
+  let qTimer;
+  $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); render(); }, 120); });
+  $("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+  $("#clearFilters").onclick = () => {
+    state.filters.clear(); state.q = ""; $("#q").value = "";
+    document.querySelectorAll("#filters .chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    render();
+  };
+
+  const qtyInCart = id => state.cart.filter(l => l.id === id).reduce((a, l) => a + l.qty, 0);
+  const spiceStr = n => n ? "🌶️".repeat(Math.min(n, 3)) : "";
+  const dietTags = i => i.diet.map(d => `<span class="tag">${d}</span>`).join("");
+  const extraTags = i => (i.tags || []).map(t => t === "chef" ? `<span class="tag star">★ Chef's pick</span>` : t === "popular" ? `<span class="tag hot">🔥 Popular</span>` : `<span class="tag hot">New</span>`).join("");
+
+  function visibleItems() {
+    let list = ITEMS.filter(i => {
+      if (state.q && !(i.name + " " + i.desc).toLowerCase().includes(state.q)) return false;
+      for (const f of state.filters) if (!FILTERS.find(x => x.id === f).test(i)) return false;
+      return true;
+    });
+    const s = state.sort;
+    if (s === "price-asc") list.sort((a, b) => a.price - b.price);
+    if (s === "price-desc") list.sort((a, b) => b.price - a.price);
+    if (s === "rating") list.sort((a, b) => b.rating - a.rating);
+    if (s === "cal") list.sort((a, b) => a.cal - b.cal);
+    return list;
+  }
+
+  function cardHTML(i) {
+    const q = qtyInCart(i.id);
+    return `<div class="card ${i.soldOut ? "sold-out" : ""}" data-open="${i.id}" role="button" tabindex="0" aria-label="${esc(i.name)}, ${money(i.price)}">
+      <div class="thumb" style="background:${i.bg}">${i.emoji}${q ? `<span class="badge-qty">${q}</span>` : ""}</div>
+      <div class="card-body">
+        <div class="card-title"><h3>${esc(i.name)} ${spiceStr(i.spicy)}</h3><span class="price">${money(i.price)}</span></div>
+        <p class="desc">${esc(i.desc)}</p>
+        <div class="tags">${extraTags(i)}${dietTags(i)}<span class="rating">★ ${i.rating}</span>
+          ${i.soldOut ? "" : `<button class="add" data-quick="${i.id}" aria-label="Add ${esc(i.name)}">+</button>`}</div>
+      </div>
+    </div>`;
+  }
+
+  function render() {
+    const list = visibleItems();
+    const filtering = state.q || state.filters.size || state.sort !== "default";
+    $("#featuredWrap").hidden = !!filtering;
+    $("#featured").innerHTML = ITEMS.filter(i => (i.tags || []).includes("chef")).map(i => `
+      <button class="feat" data-open="${i.id}" style="background:${i.bg.replace("135deg", "160deg")}, #000">
+        <span class="emoji" aria-hidden="true">${i.emoji}</span>
+        <span class="kicker">${CATS.find(c => c.id === i.cat).name}</span>
+        <h3>${esc(i.name)}</h3>
+        <span class="price" style="color:#fff">${money(i.price)} · ★ ${i.rating}</span>
+      </button>`).join("");
+
+    $("#menu").innerHTML = CATS.map(c => {
+      const items = list.filter(i => i.cat === c.id);
+      if (!items.length) return "";
+      return `<section class="cat" id="cat-${c.id}" data-sec="${c.id}">
+        <div class="cat-head"><h2>${c.name}</h2><p>${c.blurb} · ${items.length} item${items.length > 1 ? "s" : ""}</p></div>
+        <div class="grid">${items.map(cardHTML).join("")}</div></section>`;
+    }).join("");
+    $("#empty").hidden = list.length > 0;
+    document.querySelectorAll(".tab").forEach(t => t.style.display = list.some(i => i.cat === t.dataset.cat) ? "" : "none");
+    observeSections();
+  }
+
+  /* Active tab on scroll */
+  let io;
+  function observeSections() {
+    io && io.disconnect();
+    io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.cat === en.target.dataset.sec));
+          const act = document.querySelector(".tab.active");
+          act && act.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+      });
+    }, { rootMargin: "-150px 0px -60% 0px" });
+    document.querySelectorAll("section.cat").forEach(s => io.observe(s));
+  }
+
+  /* Menu clicks */
+  document.addEventListener("click", e => {
+    const quick = e.target.closest("[data-quick]");
+    if (quick) {
+      e.stopPropagation();
+      const item = ITEMS.find(i => i.id === +quick.dataset.quick);
+      if (item.opts && item.opts.some(o => o.required)) return openItem(item);
+      addToCart(item, 1, {}, "");
+      return;
+    }
+    const open = e.target.closest("[data-open]");
+    if (open) openItem(ITEMS.find(i => i.id === +open.dataset.open));
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches(".card[data-open]")) openItem(ITEMS.find(i => i.id === +e.target.dataset.open));
+    if (e.key === "Escape") closeAll();
+  });
+
+  /* Item modal */
+  const modal = $("#modal"), scrim = $("#scrim"), drawer = $("#drawer");
+  let lastFocus;
+  function openItem(item) {
+    lastFocus = document.activeElement;
+    let qty = 1;
+    const optsHTML = (item.opts || []).map((g, gi) => `
+      <div class="opt-group"><h4>${g.label}<span>${g.required ? "Required" : "Optional"}</span></h4>
+        ${g.choices.map(([n, d], ci) => `<label class="opt">
+          <input type="${g.type === "radio" ? "radio" : "checkbox"}" name="g${gi}" value="${ci}" ${g.type === "radio" && ci === 0 ? "checked" : ""}>
+          ${esc(n)}<span class="delta">${d ? (d > 0 ? "+" : "−") + money(Math.abs(d)) : ""}</span></label>`).join("")}
+      </div>`).join("");
+
+    modal.innerHTML = `
+      <div class="modal-hero" style="background:${item.bg}">${item.emoji}<button class="modal-close" aria-label="Close">✕</button></div>
+      <div class="modal-body">
+        <h2 id="mTitle">${esc(item.name)}</h2>
+        <div class="tags">${extraTags(item)}${dietTags(item)}</div>
+        <p style="margin:12px 0 0">${esc(item.desc)}</p>
+        <div class="meta-row"><span>★ ${item.rating}</span><span>🔥 ${item.cal} kcal</span><span>⏱ ${item.time}</span>${item.spicy ? `<span>Heat ${spiceStr(item.spicy)}</span>` : ""}</div>
+        ${optsHTML}
+        <div class="opt-group"><h4>Special instructions<span>Optional</span></h4>
+          <textarea id="note" placeholder="e.g. no onions, extra lime" maxlength="140"></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <div class="stepper"><button data-step="-1" aria-label="Decrease">−</button><span id="mQty">1</span><button data-step="1" aria-label="Increase">+</button></div>
+        <button class="primary" id="mAdd" ${item.soldOut ? "disabled" : ""}><span>${item.soldOut ? "Sold out" : "Add to order"}</span><span id="mPrice"></span></button>
+      </div>`;
+
+    const readOpts = () => {
+      const sel = {}; let delta = 0;
+      (item.opts || []).forEach((g, gi) => {
+        const picked = [...modal.querySelectorAll(`[name="g${gi}"]:checked`)].map(x => g.choices[+x.value]);
+        if (picked.length) sel[g.label] = picked.map(p => p[0]);
+        picked.forEach(p => delta += p[1]);
+      });
+      return { sel, unit: item.price + delta };
+    };
+    const update = () => { $("#mQty").textContent = qty; $("#mPrice").textContent = money(readOpts().unit * qty); };
+    modal.addEventListener("change", update);
+    modal.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { qty = Math.max(1, Math.min(20, qty + +b.dataset.step)); update(); });
+    modal.querySelector(".modal-close").onclick = closeAll;
+    $("#mAdd").onclick = () => { const { sel } = readOpts(); addToCart(item, qty, sel, $("#note").value.trim()); closeAll(); };
+    update();
+    modal.classList.add("open"); scrim.classList.add("open");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => modal.querySelector(".modal-close").focus(), 50);
+  }
+  function closeAll() {
+    modal.classList.remove("open"); drawer.classList.remove("open"); scrim.classList.remove("open");
+    document.body.style.overflow = "";
+    lastFocus && lastFocus.focus && lastFocus.focus();
+  }
+  scrim.onclick = closeAll;
+  $("#drawerClose").onclick = closeAll;
+
+  /* Cart */
+  function unitPrice(item, sel) {
+    let p = item.price;
+    (item.opts || []).forEach(g => (sel[g.label] || []).forEach(n => { const c = g.choices.find(x => x[0] === n); if (c) p += c[1]; }));
+    return p;
+  }
+  function addToCart(item, qty, sel, note) {
+    const key = item.id + "|" + JSON.stringify(sel) + "|" + note;
+    const ex = state.cart.find(l => l.key === key);
+    ex ? ex.qty += qty : state.cart.push({ key, id: item.id, qty, opts: sel, note });
+    saveCart(); toast(`Added ${qty > 1 ? qty + "× " : ""}${item.name}`);
+    const fab = $("#fab"); fab.classList.remove("bump"); void fab.offsetWidth; fab.classList.add("bump");
+  }
+  function saveCart() { store.set("ss-cart", state.cart); renderCart(); render(); }
+
+  function totals() {
+    const sub = state.cart.reduce((a, l) => { const it = ITEMS.find(i => i.id === l.id); return a + unitPrice(it, l.opts) * l.qty; }, 0);
+    const fee = state.mode === "delivery" && sub > 0 ? (sub >= 50 ? 0 : 4.99) : 0;
+    const tax = sub * TAX, tip = sub * state.tip;
+    return { sub, fee, tax, tip, total: sub + fee + tax + tip, count: state.cart.reduce((a, l) => a + l.qty, 0) };
+  }
+
+  function renderCart() {
+    const t = totals();
+    $("#fab").classList.toggle("show", t.count > 0);
+    $("#fabCount").textContent = t.count;
+    $("#fabTotal").textContent = money(t.sub);
+
+    if (!state.cart.length) {
+      $("#lines").innerHTML = `<div class="empty"><div class="big">🛒</div><p>Your order is empty.<br>Add something delicious.</p></div>`;
+      $("#totals").innerHTML = "";
+      return;
+    }
+    $("#lines").innerHTML = state.cart.map((l, idx) => {
+      const it = ITEMS.find(i => i.id === l.id);
+      const optsTxt = Object.values(l.opts).flat().join(", ");
+      return `<div class="line">
+        <div class="mini" style="background:${it.bg}">${it.emoji}</div>
+        <div class="info"><b>${esc(it.name)}</b>${optsTxt ? `<small>${esc(optsTxt)}</small>` : ""}${l.note ? `<small>“${esc(l.note)}”</small>` : ""}</div>
+        <div class="right"><b>${money(unitPrice(it, l.opts) * l.qty)}</b>
+          <div class="stepper"><button data-line="${idx}" data-d="-1" aria-label="Decrease">${l.qty === 1 ? "🗑" : "−"}</button><span>${l.qty}</span><button data-line="${idx}" data-d="1" aria-label="Increase">+</button></div>
+        </div></div>`;
+    }).join("");
+
+    const tipOpts = [[0, "None"], [0.15, "15%"], [0.18, "18%"], [0.22, "22%"]];
+    $("#totals").innerHTML = `
+      <div class="seg" role="group" aria-label="Order type">
+        <button data-mode="pickup" aria-pressed="${state.mode === "pickup"}">🛍 Pickup</button>
+        <button data-mode="delivery" aria-pressed="${state.mode === "delivery"}">🛵 Delivery</button>
+      </div>
+      <div class="r"><span>Subtotal</span><span>${money(t.sub)}</span></div>
+      ${state.mode === "delivery" ? `<div class="r"><span>Delivery fee ${t.sub >= 50 ? "<small>(free over $50)</small>" : ""}</span><span>${money(t.fee)}</span></div>` : ""}
+      <div class="r"><span>Tax (8.75%)</span><span>${money(t.tax)}</span></div>
+      <div class="r"><span>Tip</span><span>${money(t.tip)}</span></div>
+      <div class="tips">${tipOpts.map(([v, lbl]) => `<button data-tip="${v}" aria-pressed="${state.tip === v}">${lbl}</button>`).join("")}</div>
+      <div class="r grand"><span>Total</span><span>${money(t.total)}</span></div>
+      <button class="primary" id="checkout" style="width:100%;margin-top:12px;justify-content:center">Place order · ${money(t.total)}</button>`;
+  }
+
+  drawer.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.line != null) {
+      const l = state.cart[+b.dataset.line];
+      l.qty += +b.dataset.d;
+      if (l.qty <= 0) state.cart.splice(+b.dataset.line, 1);
+      saveCart();
+    } else if (b.dataset.tip != null) {
+      state.tip = +b.dataset.tip; store.set("ss-tip", state.tip); renderCart();
+    } else if (b.dataset.mode) {
+      state.mode = b.dataset.mode; store.set("ss-mode", state.mode); renderCart();
+    } else if (b.id === "checkout") {
+      const n = Math.floor(100 + Math.random() * 900);
+      state.cart = []; saveCart(); closeAll();
+      toast(`🎉 Order #${n} placed! Ready in about 25 minutes.`, 3500);
+    }
+  });
+
+  $("#fab").onclick = () => {
+    lastFocus = document.activeElement;
+    drawer.classList.add("open"); scrim.classList.add("open");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => $("#drawerClose").focus(), 50);
+  };
+
+  let toastT;
+  function toast(msg, ms = 1800) {
+    const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), ms);
+  }
+
+  render(); renderCart();
+})();
+</script>
+</body>
+</html>
